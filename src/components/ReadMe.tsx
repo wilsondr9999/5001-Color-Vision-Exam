@@ -256,14 +256,42 @@ export function ReadMe() {
         randomized. This level of randomization enables the software to generate approximately 7,000,000 different plates
         for each abnormality tested.
       </p>
-      <h4>How the web version draws the plates</h4>
+      <h4>Digital Displays vs. Ishihara Printed Plates</h4>
       <p>
-        The plates are generated in your browser by the same color mathematics as the original program, ported from Visual
-        Basic .NET to TypeScript. Automated tests compare the web version’s color calculations against the original
-        program’s, compiled from its original source code, and they agree to within one part in a billion. Each plate is
-        drawn at your screen’s full pixel resolution with no smoothing, because blending the edges of the dots would create
-        in-between colors that could give the number away. The page around the plates uses only neutral grays, because
-        colors next to a plate change how its colors look.
+        The normal method for testing and identifying those individuals with a color vision deficiency is the printed
+        Ishihara Colour Vision Deficiency test, usually given by an optometrist or ophthalmologist. The Ishihara test is
+        similar to what is given here, and uses multiple printed plates with pigments of specific colors. The Ishihara test
+        has been the gold standard for this test for many years, because the pigments used are designed to reflect specific
+        wavelengths of light. Pigments can be chosen to reflect almost any color across the visible spectrum.
+      </p>
+      <p>
+        Digital video displays like computer monitors are different. They cannot produce any arbitrary wavelength, they can
+        only produce three: Red, Green, and Blue. As a result, the conventional wisdom for many years has been that a
+        computer monitor cannot produce a valid color vision examination, because the colors cannot be selected to cause
+        the proper differentiation in response between an individual with normal color vision and an individual with a
+        deficiency. That is true if the same methods used for selecting the Ishihara colors are applied to a computer-based
+        exam. Indeed, many exams given on computer monitors attempt to simply replicate the Ishihara colors, which won’t
+        work at all.
+      </p>
+      <p>
+        This exam uses a completely different method for generating the colors. In the paper cited above, researchers in
+        Paris and Cambridge showed how to calculate, from the red, green, and blue light of a standard digital display,
+        exactly how strongly a color stimulates each of the long, medium, and short wave cones, and they used it to find
+        the colors that protanopes and deuteranopes confuse. This exam builds on their method: on each detection plate, the
+        number’s color differs from the background’s in the stimulation of only one type of cone – the long wave cones for
+        the protan plates, the medium wave cones for the deutan plates, and the short wave cones for the tritan plates.
+        Someone whose vision is missing or weak in that type of cone has difficulty seeing the number. (The paper itself
+        covers protanopes and deuteranopes; the tritan plates extend the same cone calculations to the short wave cones.)
+        The method here is completely different from how the pigments are used on the Ishihara plates, and is specifically
+        designed from the ground up to be used on digital displays.
+      </p>
+      <p>
+        As is noted elsewhere in the app, there are limitations. Low quality digital displays, displays that are
+        out-of-calibration, displays that are not designed for accurate colors (phones, tablets), and interfering software
+        (blue light filters) will all cause problems with the exam. Further, even if taken on a good quality desktop monitor,
+        this exam is only a screening – it is not diagnostic. An optometrist or ophthalmologist should be consulted for a
+        final determination. The exam can save the results to PDF for the medical professional to consult when performing
+        their medical evaluation.
       </p>
 
       <H id="privacy" />
