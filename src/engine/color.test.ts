@@ -1,8 +1,8 @@
-// Parity tests: the TypeScript colour maths against values produced by the original
-// PICP.vb functions compiled with the .NET VB compiler (scripts/vb-parity/build.sh).
+// Reference tests: the colour maths against a fixed set of known-good values
+// (__fixtures__/color-reference.json), so any change to the results is caught.
 
 import { describe, expect, it } from 'vitest'
-import fixture from './__fixtures__/vb-parity.json'
+import fixture from './__fixtures__/color-reference.json'
 import {
   type Cone,
   angleInRange,
@@ -43,7 +43,7 @@ const closeAll = (actual: number[], expected: Num[], what: string) =>
 const rgbArr = (c: { R: number; G: number; B: number }) => [c.R, c.G, c.B]
 const lmsArr = (c: { L: number; M: number; S: number }) => [c.L, c.M, c.S]
 
-describe('parity with PICP.vb colour functions', () => {
+describe('colour functions match the reference values', () => {
   it('RGB conversions, cone limits and cone pushes', () => {
     expect(fixture.rgb.length).toBe(1000)
     for (const row of fixture.rgb) {
@@ -101,7 +101,7 @@ describe('angleInRange', () => {
   })
 })
 
-describe('roundHalfEven (VB CInt)', () => {
+describe('roundHalfEven (round half to even)', () => {
   it('rounds halves to even', () => {
     expect([0.5, 1.5, 2.5, 3.5, 254.5, 2.4, 2.6].map(roundHalfEven)).toEqual([0, 2, 2, 4, 254, 2, 3])
   })

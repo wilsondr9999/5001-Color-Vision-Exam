@@ -9,9 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run",
-    "digits": "node scripts/convert-digits.mjs \"../Color Vision Exam - VB.Net/Color Vision Exam/Resources\"",
-    "parity": "bash scripts/vb-parity/build.sh"
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "^19.3.1",
