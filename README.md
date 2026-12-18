@@ -26,6 +26,9 @@ of a second. A plate type whose average is 2.5 times or more the average for the
 everyone can see is highlighted too, since taking much longer can mean those plates were hard
 to see even when the answers were right.
 
+The results can be saved as a PDF, with the exam date, the results table, the explanation and
+notes on how the plates are made and scored, to keep or to give to an optometrist.
+
 Every plate is generated from scratch during the exam: the numbers, the colors and the order
 of the plates are all random, so the exam is different each time and can't be memorized.
 Everything runs in the browser. Nothing about the answers or results is sent anywhere, and
@@ -100,6 +103,7 @@ routes, so no URL rewrite rules are needed. All asset URLs are relative (`base: 
 | `src/components/Dialog.tsx` | Modal dialog used for the instructions, results, About box and Read Me |
 | `src/components/LicenseDialog.tsx`, `src/license.ts` | First-visit license agreement and consent cookie |
 | `src/components/ReadMe.tsx` | The in-app Read Me / FAQ |
+| `src/report/resultsPdf.ts` | The results PDF (built in the browser with jsPDF and jsPDF-AutoTable) |
 | `src/App.tsx` | The exam page, instructions, results and About box |
 | `src/appInfo.ts` | Title, version, copyright and source link |
 

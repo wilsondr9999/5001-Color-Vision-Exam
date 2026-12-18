@@ -28,7 +28,7 @@ type State =
   | { phase: 'idle' }
   | { phase: 'instructions' }
   | { phase: 'exam'; plates: ExamPlate[]; answers: number[]; seconds: number[] }
-  | { phase: 'results'; rows: ResultRow[] }
+  | { phase: 'results'; rows: ResultRow[]; completedAt: Date }
 
 function newExam(): ExamPlate[] {
   return buildSequence(defaultRng).map((kind) => createExamPlate(defaultRng, kind))
@@ -61,7 +61,7 @@ export default function App() {
     if (answers.length < exam.plates.length) {
       setState({ ...exam, answers, seconds: times })
     } else {
-      setState({ phase: 'results', rows: scoreExam(exam.plates, answers, times) })
+      setState({ phase: 'results', rows: scoreExam(exam.plates, answers, times), completedAt: new Date() })
     }
   }
 
@@ -146,6 +146,7 @@ export default function App() {
         className="results-dialog"
         open={state.phase === 'results'}
         onClose={() => setState({ phase: 'idle' })}
+        actions={state.phase === 'results' && <SavePdfButton rows={state.rows} completedAt={state.completedAt} />}
       >
         {state.phase === 'results' && <Results rows={state.rows} />}
       </Dialog>
@@ -372,6 +373,39 @@ function AnswerForm({ onAnswer, paused }: { onAnswer: (value: number, seconds: n
         </p>
       )}
     </form>
+  )
+}
+
+/** Saves the results as a PDF. jsPDF is loaded only when this is first clicked. */
+function SavePdfButton({ rows, completedAt }: { rows: ResultRow[]; completedAt: Date }) {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function save() {
+    setBusy(true)
+    setFailed(false)
+    try {
+      const { buildResultsPdf, resultsFileName } = await import('./report/resultsPdf')
+      buildResultsPdf(rows, completedAt).save(resultsFileName(completedAt))
+    } catch (e) {
+      console.error(e)
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      {failed && (
+        <span className="dialog-actions-error" role="alert">
+          The PDF couldn’t be made. Please try again.
+        </span>
+      )}
+      <button type="button" onClick={save} disabled={busy}>
+        {busy ? 'Saving…' : 'Save as PDF'}
+      </button>
+    </>
   )
 }
 

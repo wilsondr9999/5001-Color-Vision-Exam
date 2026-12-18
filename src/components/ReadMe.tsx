@@ -193,6 +193,12 @@ export function ReadMe() {
         baseline or more is shown in an orange box. Taking much longer on one type of plate can mean those plates were
         harder for you to see, even where your answers were right.
       </p>
+      <p>
+        To keep your results, or to show them to your optometrist or ophthalmologist, click <strong>Save as PDF</strong>{' '}
+        in the results window. The PDF has the date and time of the exam, the same table and explanation, and notes for
+        the eye-care professional on how the plates are made and scored. It is made in your browser and saved straight to
+        your computer; it isn’t sent anywhere.
+      </p>
       <h4>Control – Everybody Plates</h4>
       <p>
         There are 10 of these plates in the exam, and everyone should be able to answer all 10 correctly. Incorrect responses
@@ -302,6 +308,15 @@ export function ReadMe() {
               Fixed: when a plate was shown larger or smaller than its original size, some of the thin black lines between
               the dots were wider than others. Every dot, and every line between them, is now the same size at any plate
               size.
+            </li>
+          </ul>
+        </dd>
+        <dt>2.2.0</dt>
+        <dd>
+          <ul>
+            <li>
+              The results can be saved as a PDF, with notes on how the exam is scored, to keep or to give to an eye-care
+              professional.
             </li>
           </ul>
         </dd>

@@ -2,7 +2,7 @@
 
 export const APP_INFO = {
   title: 'Color Vision Exam',
-  version: '2.1.0',
+  version: '2.2.0',
   company: 'Dan Wilson',
   copyright: 'Copyright © 2006–2026 by Dan Wilson',
   /** Where the source is published, as the AGPL (section 13) requires for network use. */

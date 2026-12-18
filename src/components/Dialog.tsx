@@ -10,9 +10,11 @@ interface Props {
   children: ReactNode
   closeLabel?: string
   className?: string
+  /** Extra buttons shown before the close button. */
+  actions?: ReactNode
 }
 
-export function Dialog({ title, open, onClose, children, closeLabel = 'OK', className }: Props) {
+export function Dialog({ title, open, onClose, children, closeLabel = 'OK', className, actions }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -28,6 +30,7 @@ export function Dialog({ title, open, onClose, children, closeLabel = 'OK', clas
       <h2 id={titleId}>{title}</h2>
       <div className="dialog-body">{children}</div>
       <form method="dialog" className="dialog-actions">
+        {actions}
         <button className="primary" autoFocus>
           {closeLabel}
         </button>
