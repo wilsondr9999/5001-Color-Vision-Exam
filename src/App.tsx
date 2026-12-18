@@ -6,8 +6,19 @@ import { APP_INFO } from './appInfo'
 import { Dialog } from './components/Dialog'
 import { LicenseDialog } from './components/LicenseDialog'
 import { PlateCanvas } from './components/PlateCanvas'
-import { type ExamPlate, NO_NUMBER, PLATE_COUNT, type ResultRow, buildSequence, createExamPlate, scoreExam } from './engine/exam'
-import { defaultRng } from './engine/random'
+import {
+  type ExamPlate,
+  NO_NUMBER,
+  PLATE_COUNT,
+  RESULTS_DISCLAIMER,
+  type ResultRow,
+  buildSequence,
+  createExamPlate,
+  interpretResults,
+  scoreExam,
+} from './engine/exam'
+import { EXAMPLE_NUMBERS, examplePlate } from './engine/plate'
+import { defaultRng, seededRng } from './engine/random'
 import { readConsent, recordConsent } from './license'
 
 type State =
@@ -19,6 +30,12 @@ type State =
 function newExam(): ExamPlate[] {
   return buildSequence(defaultRng).map((kind) => createExamPlate(defaultRng, kind))
 }
+
+/** The instructions' example plate. Fixed seed, so it looks the same every time. */
+const EXAMPLE_PLATE = examplePlate(seededRng(2026))
+
+/** Keyboard shortcut for "I Cannot See a Number". */
+const NO_NUMBER_KEY = 'N'
 
 export default function App() {
   const [state, setState] = useState<State>({ phase: 'idle' })
@@ -49,15 +66,16 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <section className="info" aria-live="polite">
+        <section className="info">
           {exam ? (
-            <ExamInfo platesToGo={PLATE_COUNT - index} />
+            <ExamInfo />
           ) : (
             <PreExamInfo onStart={() => setState({ phase: 'instructions' })} disabled={state.phase !== 'idle'} />
           )}
         </section>
 
         <section className="exam">
+          {exam && <ExamProgress current={index + 1} total={PLATE_COUNT} />}
           <PlateCanvas
             plate={current?.plate ?? null}
             label={current ? `Test plate ${index + 1} of ${PLATE_COUNT}` : 'No plate shown'}
@@ -66,8 +84,25 @@ export default function App() {
         </section>
       </main>
 
+      <footer className="app-footer">
+        <span>
+          {APP_INFO.title} {APP_INFO.version}
+        </span>
+        <span>{APP_INFO.copyright}</span>
+        <span>
+          Licensed under the GNU AGPL v3 or later ·{' '}
+          <button type="button" className="link-button" onClick={() => setLicenseViewOpen(true)}>
+            View license
+          </button>
+        </span>
+        <a href={APP_INFO.sourceUrl} target="_blank" rel="noopener noreferrer">
+          Source code
+        </a>
+      </footer>
+
       <Dialog
         title="Exam Start"
+        className="instructions-dialog"
         open={state.phase === 'instructions'}
         onClose={() => setState({ phase: 'exam', plates: newExam(), answers: [] })}
       >
@@ -75,7 +110,7 @@ export default function App() {
           You will be shown a series of images that have a two-digit number in them. These images are specifically designed
           to test your color vision, and are called isochromatic plates. When each plate is shown, type the two-digit
           number you see into the small text box at the bottom and click the 'I See this Number' button. If you cannot see
-          a number in the plate, click the 'I Cannot See a Number' button.
+          a number in the plate, click the 'I Cannot See a Number' button, or press the <kbd>{NO_NUMBER_KEY}</kbd> key.
         </p>
         <p>
           Note that there are several 'control' plates used. Some are such that everyone should be able to see a number,
@@ -83,6 +118,13 @@ export default function App() {
           superimposed over each other. Please enter whichever number appears to stand out more. If you can't tell which
           number stands out more, click the 'I Cannot See a Number' button.
         </p>
+        <figure className="example">
+          <PlateCanvas plate={EXAMPLE_PLATE} maxWidth={400} label="Example plate with two superimposed numbers" />
+          <figcaption>
+            Example: this plate has two numbers superimposed. {EXAMPLE_NUMBERS.strong} stands out much more than the faint{' '}
+            {EXAMPLE_NUMBERS.faint}, so you would enter {EXAMPLE_NUMBERS.strong}.
+          </figcaption>
+        </figure>
       </Dialog>
 
       <Dialog
@@ -91,7 +133,7 @@ export default function App() {
         open={state.phase === 'results'}
         onClose={() => setState({ phase: 'idle' })}
       >
-        {state.phase === 'results' && <ResultsTable rows={state.rows} />}
+        {state.phase === 'results' && <Results rows={state.rows} />}
       </Dialog>
 
       <Dialog title={`About ${APP_INFO.title}`} className="about-dialog" open={aboutOpen} onClose={() => setAboutOpen(false)}>
@@ -134,6 +176,11 @@ export default function App() {
 function PreExamInfo({ onStart, disabled }: { onStart: () => void; disabled: boolean }) {
   return (
     <>
+      {/* Shown only on small or touch-only screens (see .device-warning in index.css). */}
+      <p className="device-warning" role="note">
+        <strong>This screen may not be accurate enough.</strong> The exam needs a good-quality monitor; on a phone or
+        tablet the results may not be meaningful.
+      </p>
       <p>
         This exam will test your color vision. It is designed to find those individuals who may have a color vision
         abnormality or color vision deficiency. It does not detect all subtleties of color vision abnormalities, nor does
@@ -154,16 +201,40 @@ function PreExamInfo({ onStart, disabled }: { onStart: () => void; disabled: boo
   )
 }
 
-function ExamInfo({ platesToGo }: { platesToGo: number }) {
+function ExamInfo() {
   return (
     <>
-      <p className="plates-to-go">Plates to go: {platesToGo}</p>
+      <h2 className="info-title">How to answer</h2>
       <p>
         Please type the number that you see into the small text box and click the 'I See this Number' button. If you see
         two numbers superimposed over each other, type in the number that stands out more. If you can't see a number, or
         see two numbers superimposed but can't tell which stands out more, click the 'I Cannot See a Number' button.
       </p>
+      <p className="shortcuts">
+        Keyboard: type two digits and press <kbd>Enter</kbd>, or press <kbd>{NO_NUMBER_KEY}</kbd> if you cannot see a
+        number.
+      </p>
     </>
+  )
+}
+
+function ExamProgress({ current, total }: { current: number; total: number }) {
+  return (
+    <div className="progress">
+      <div className="progress-label" aria-live="polite">
+        Plate {current} of {total}
+      </div>
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-label="Exam progress"
+        aria-valuemin={1}
+        aria-valuemax={total}
+        aria-valuenow={current}
+      >
+        <div className="progress-fill" style={{ width: `${(current / total) * 100}%` }} />
+      </div>
+    </div>
   )
 }
 
@@ -175,6 +246,18 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
   const submitRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => inputRef.current?.focus(), [])
+
+  // The N key answers "I Cannot See a Number", unless a dialog (such as About) is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toUpperCase() !== NO_NUMBER_KEY || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      if (document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      onAnswer(NO_NUMBER)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onAnswer])
 
   function change(value: string) {
     const digits = value.replace(/\D/g, '').slice(0, 2)
@@ -214,8 +297,13 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
       <button ref={submitRef} type="submit" className="primary">
         I See this Number
       </button>
-      <button type="button" className="no-number" onClick={() => onAnswer(NO_NUMBER)}>
-        I Cannot See a Number
+      <button
+        type="button"
+        className="no-number"
+        onClick={() => onAnswer(NO_NUMBER)}
+        aria-keyshortcuts={NO_NUMBER_KEY}
+      >
+        I Cannot See a Number <kbd aria-hidden="true">{NO_NUMBER_KEY}</kbd>
       </button>
       {error && (
         <p id="answer-error" className="answer-error" role="alert">
@@ -227,27 +315,59 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
   )
 }
 
-function ResultsTable({ rows }: { rows: ResultRow[] }) {
+function Results({ rows }: { rows: ResultRow[] }) {
+  const { headline, findings, unreliable } = interpretResults(rows)
   return (
-    <table className="results">
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          <th scope="col">Total Plates</th>
-          <th scope="col">Answers Consistent with Normal Vision</th>
-          <th scope="col">Answers Consistent with Abnormal Vision</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.kind}>
-            <th scope="row">{r.label}</th>
-            <td>{r.total}</td>
-            <td>{r.normal}</td>
-            <td className={r.flagged ? 'flagged' : undefined}>{r.abnormal}</td>
+    <>
+      <table className="results">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Total Plates</th>
+            <th scope="col">Answers Consistent with Normal Vision</th>
+            <th scope="col">Answers Consistent with Abnormal Vision</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.kind}>
+              <th scope="row">{r.label}</th>
+              <td>{r.total}</td>
+              <td>{r.normal}</td>
+              <td>
+                {r.flagged ? (
+                  <span className="flag-badge" title="Outside the normal range">
+                    {r.abnormal}
+                    <span className="visually-hidden"> (outside the normal range)</span>
+                  </span>
+                ) : (
+                  r.abnormal
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="interpretation">
+        <p className="interpretation-headline">{headline}</p>
+        {findings.length > 0 && (
+          <>
+            <p className="interpretation-key">
+              Numbers in an <span className="flag-badge flag-badge-sample">orange box</span> are outside the normal range.
+            </p>
+            <ul>
+              {findings.map((f) => (
+                <li key={f.kind}>{f.text}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {unreliable && findings.length > 1 && (
+          <p>Because some control plates were missed, consider taking the exam again before relying on these results.</p>
+        )}
+        <p className="disclaimer">{RESULTS_DISCLAIMER}</p>
+      </div>
+    </>
   )
 }

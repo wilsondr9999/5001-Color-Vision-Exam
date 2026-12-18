@@ -268,12 +268,14 @@ function drawNumber(grid: Uint8Array, num: number, category: number) {
   })
 }
 
-/** Generates a complete plate: colours, numbers and the final dot colours with noise. */
-export function generatePlate(rng: Rng, params: PlateParams): Plate {
-  const design = generateColors(rng, params)
-  const { numNormal, numAnomalous } = generateNumbers(rng, design.numbers)
-  const { colors } = design
-
+/** Draws the numbers into the dot grid and colours every dot, adding luminance noise. */
+export function renderDots(
+  rng: Rng,
+  colors: PlateColors,
+  numNormal: number,
+  numAnomalous: number,
+  lumaNoise: number,
+): Uint8ClampedArray {
   const grid = new Uint8Array(GRID_COLS * GRID_ROWS).fill(BACKGROUND)
   drawNumber(grid, numNormal, NORMAL)
   drawNumber(grid, numAnomalous, ANOMALOUS)
@@ -282,12 +284,41 @@ export function generatePlate(rng: Rng, params: PlateParams): Plate {
   const dots = new Uint8ClampedArray(GRID_COLS * GRID_ROWS * 3)
   for (let i = 0; i < grid.length; i++) {
     const yuv = rgbToYuv(palette[grid[i]])
-    yuv.Y = Math.min(255, Math.max(0, yuv.Y + randomDouble(rng, -params.lumaNoise, params.lumaNoise)))
+    yuv.Y = Math.min(255, Math.max(0, yuv.Y + randomDouble(rng, -lumaNoise, lumaNoise)))
     const rgb = yuvToRgb(yuv)
     dots[i * 3] = roundHalfEven(rgb.R)
     dots[i * 3 + 1] = roundHalfEven(rgb.G)
     dots[i * 3 + 2] = roundHalfEven(rgb.B)
   }
+  return dots
+}
 
+/** Generates a complete plate: colours, numbers and the final dot colours with noise. */
+export function generatePlate(rng: Rng, params: PlateParams): Plate {
+  const design = generateColors(rng, params)
+  const { numNormal, numAnomalous } = generateNumbers(rng, design.numbers)
+  const { colors } = design
+  const dots = renderDots(rng, colors, numNormal, numAnomalous, params.lumaNoise)
   return { numNormal, numAnomalous, colors, dots, hues: design.hues }
+}
+
+/** The numbers in the instructions' example plate: 25 stands out, 38 is faint. */
+export const EXAMPLE_NUMBERS = { strong: 25, faint: 38 }
+
+/**
+ * A fixed example of a two-number plate for the instructions. Unlike the exam plates,
+ * its numbers differ from the background in brightness only, in a single hue, so
+ * everyone sees it the same way whatever their colour vision: 25 is much darker than the
+ * background and stands out; 38 is lighter than the background, and less distinct.
+ */
+export function examplePlate(rng: Rng): Plate {
+  const tone = (Y: number) => yspToRgb({ Y, S: 28, P: -15 })
+  const colors: PlateColors = {
+    background: tone(150),
+    normal: tone(55),
+    anomalous: tone(210),
+    both: tone(92),
+  }
+  const { strong, faint } = EXAMPLE_NUMBERS
+  return { numNormal: strong, numAnomalous: faint, colors, dots: renderDots(rng, colors, strong, faint, 8) }
 }

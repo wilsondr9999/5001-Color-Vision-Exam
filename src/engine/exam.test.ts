@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { KIND_ORDER, NO_NUMBER, PLATE_COUNT, type PlateKind, buildSequence, createExamPlate, scoreExam } from './exam'
+import { KIND_ORDER, NO_NUMBER, PLATE_COUNT, type PlateKind, type ResultRow, buildSequence, createExamPlate, interpretResults, scoreExam } from './exam'
 import { seededRng } from './random'
 
 describe('buildSequence', () => {
@@ -75,5 +75,43 @@ describe('scoreExam', () => {
     expect(rows.deutan).toMatchObject({ abnormal: 1, flagged: false })
     expect(rows.protan).toMatchObject({ abnormal: 2, normal: 8, flagged: true })
     expect(rows.tritan.flagged).toBe(true)
+  })
+})
+
+describe('interpretResults', () => {
+  const row = (kind: PlateKind, total: number, abnormal: number, flagged: boolean): ResultRow => ({
+    kind,
+    label: kind,
+    total,
+    normal: total - abnormal,
+    abnormal,
+    flagged,
+  })
+  const clean = (): ResultRow[] => [row('controlAll', 5, 0, false), row('controlNone', 5, 0, false), row('deutan', 10, 1, false), row('protan', 10, 0, false), row('tritan', 5, 0, false)]
+
+  it('reports normal vision when nothing is flagged', () => {
+    const r = interpretResults(clean())
+    expect(r.headline).toMatch(/consistent with normal/)
+    expect(r.findings).toEqual([])
+    expect(r.unreliable).toBe(false)
+  })
+
+  it('explains each flagged detection row', () => {
+    const rows = clean()
+    rows[3] = row('protan', 10, 7, true)
+    const r = interpretResults(rows)
+    expect(r.headline).toMatch(/possible color vision abnormality/)
+    expect(r.findings.map((f) => f.kind)).toEqual(['protan'])
+    expect(r.findings[0].text).toMatch(/^7 of 10 protan/)
+    expect(r.findings[0].text).toMatch(/long-wavelength \(red\)/)
+  })
+
+  it('marks results unreliable when a control row is flagged', () => {
+    const rows = clean()
+    rows[1] = row('controlNone', 5, 2, true)
+    const r = interpretResults(rows)
+    expect(r.unreliable).toBe(true)
+    expect(r.headline).toMatch(/unreliable/)
+    expect(r.findings[0].text).toMatch(/2 of 5 plates where nobody/)
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { angleInRange, normalizeAngle, rgbToLms } from './color'
 import { PLATE_KINDS } from './exam'
-import { GRID_COLS, GRID_ROWS, PLATE_HEIGHT, PLATE_WIDTH, dotRect, generateColors, generateNumbers, generatePlate } from './plate'
+import { EXAMPLE_NUMBERS, GRID_COLS, GRID_ROWS, PLATE_HEIGHT, PLATE_WIDTH, dotRect, examplePlate, generateColors, generateNumbers, generatePlate } from './plate'
 import { randomDouble, seededRng } from './random'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i + 1)
@@ -111,5 +111,15 @@ describe('randomDouble', () => {
     // could never return more than 5.
     expect(randomDouble(() => 0.999, 5.7, 2.3)).toBeGreaterThan(5.6)
     expect(randomDouble(() => 0, 5.7, 2.3)).toBe(2.3)
+  })
+})
+
+describe('examplePlate', () => {
+  it('shows 25 strongly and 38 more faintly, by brightness only', () => {
+    const plate = examplePlate(seededRng(1))
+    expect([plate.numNormal, plate.numAnomalous]).toEqual([EXAMPLE_NUMBERS.strong, EXAMPLE_NUMBERS.faint])
+    const Y = (c: { R: number; G: number; B: number }) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
+    const { background, normal, anomalous } = plate.colors
+    expect(Y(background) - Y(normal)).toBeGreaterThan(1.5 * Math.abs(Y(anomalous) - Y(background)))
   })
 })

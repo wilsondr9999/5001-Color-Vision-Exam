@@ -101,9 +101,51 @@ body {
   color: var(--text-muted);
 }
 
-.plates-to-go {
-  font-weight: 700;
-  font-size: 1.25rem;
+.info-title {
+  margin-top: 0 !important;
+  font-size: 1.2rem !important;
+}
+
+.shortcuts {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface-strong);
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text);
+}
+
+.no-number kbd {
+  margin-left: 6px;
+}
+
+/* Phone / tablet notice: hidden unless the screen is small or touch-only. */
+.device-warning {
+  display: none;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  .device-warning {
+    display: block;
+  }
 }
 
 .start-button {
@@ -302,9 +344,25 @@ a:focus-visible {
   font-size: 1.1rem;
 }
 
-.results td.flagged {
-  color: #c00000;
+/* Out-of-range results: a saturated orange badge with a dark number. Red text was hard
+   to see for protans (it looks almost black to them). Dark-on-orange keeps the number
+   at 6:1 contrast or better for normal, protan and deutan vision, and the darker
+   outline (4.8:1 against white) keeps the badge's shape clear for everyone. */
+.flag-badge {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 1px 8px;
+  border: 2px solid #c24e00;
+  border-radius: 8px;
+  background: #ff8c00;
+  color: #1c1c1c;
   font-weight: 700;
+}
+
+.flag-badge-sample {
+  min-width: 0;
+  padding: 0 6px;
+  font-weight: 600;
 }
 
 /* About */
@@ -399,4 +457,114 @@ a:focus-visible {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Progress above the plate */
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.progress-label {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #dcdcdc;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 160ms ease-out;
+}
+
+/* Footer */
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 32px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.app-footer a,
+.link-button {
+  color: var(--text);
+}
+
+.link-button {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+/* Instructions example plate */
+
+.instructions-dialog {
+  max-width: min(640px, calc(100vw - 32px));
+}
+
+.example {
+  margin: 16px 0 0;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.example .plate-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.example figcaption {
+  margin-top: 10px;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* Results interpretation */
+
+.interpretation {
+  margin-top: 18px;
+}
+
+.interpretation-headline {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.interpretation ul {
+  margin: 0 0 0.9em;
+  padding-left: 1.2em;
+}
+
+.interpretation li {
+  margin-bottom: 0.4em;
+}
+
+.disclaimer {
+  font-size: 0.88rem;
+  color: var(--text-muted);
 }

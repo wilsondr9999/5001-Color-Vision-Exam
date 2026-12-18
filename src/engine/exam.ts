@@ -109,3 +109,68 @@ export function scoreExam(plates: Pick<ExamPlate, 'kind' | 'correctAnswer'>[], a
     return { kind, label: info.label, total: info.count, normal, abnormal, flagged: abnormal > info.flagAbove }
   })
 }
+
+export interface Interpretation {
+  /** One-line summary shown above the details. */
+  headline: string
+  /** One explanation per flagged row, in results-table order. */
+  findings: { kind: PlateKind; text: string }[]
+  /** True when a control row is flagged, so the other rows may not be reliable. */
+  unreliable: boolean
+}
+
+/**
+ * Explains the results in plain language, following the original Read Me's "How do I
+ * interpret the results?" section. Only flagged rows produce a finding.
+ */
+export function interpretResults(rows: ResultRow[]): Interpretation {
+  const findings: Interpretation['findings'] = []
+  for (const r of rows) {
+    if (!r.flagged) continue
+    const n = r.abnormal
+    switch (r.kind) {
+      case 'controlAll':
+        findings.push({
+          kind: r.kind,
+          text: `You missed ${n} of ${r.total} plates that everyone can see. A miss on these usually means a typing slip or pressing the wrong button; consider taking the exam again.`,
+        })
+        break
+      case 'controlNone':
+        findings.push({
+          kind: r.kind,
+          text: `You entered a number on ${n} of ${r.total} plates where nobody can see one. This suggests guessing, or "trying too hard" to see a number, which makes the other results less reliable.`,
+        })
+        break
+      case 'deutan':
+        findings.push({
+          kind: r.kind,
+          text: `${n} of ${r.total} deutan plate answers were consistent with abnormal vision. This is consistent with deuteranomaly or deuteranopia: weak, shifted or missing medium-wavelength (green) receptors.`,
+        })
+        break
+      case 'protan':
+        findings.push({
+          kind: r.kind,
+          text: `${n} of ${r.total} protan plate answers were consistent with abnormal vision. This is consistent with protanomaly or protanopia: weak, shifted or missing long-wavelength (red) receptors.`,
+        })
+        break
+      case 'tritan':
+        findings.push({
+          kind: r.kind,
+          text: `${n} of ${r.total} tritan plate answers were consistent with abnormal vision. This is consistent with tritanopia, missing short-wavelength (blue) receptors, which is very rare.`,
+        })
+        break
+    }
+  }
+  const unreliable = findings.some((f) => f.kind === 'controlAll' || f.kind === 'controlNone')
+  const detection = findings.some((f) => f.kind === 'deutan' || f.kind === 'protan' || f.kind === 'tritan')
+  const headline = detection
+    ? 'Your answers suggest a possible color vision abnormality or deficiency.'
+    : unreliable
+      ? 'Your answers to the control plates make these results unreliable.'
+      : 'Your answers are consistent with normal color vision.'
+  return { headline, findings, unreliable }
+}
+
+/** Shown with every result. */
+export const RESULTS_DISCLAIMER =
+  'This exam is a screening only. It cannot measure how strong an abnormality is, and its accuracy depends on your monitor. See an optometrist or ophthalmologist for a full color vision evaluation.'
