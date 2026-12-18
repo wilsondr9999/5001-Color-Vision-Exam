@@ -33,6 +33,7 @@ URL rewrite rules are needed. To host it under a sub-path, set `base` in `vite.c
 | `src/engine/digits.ts` | Generated from `Resources/Num*.bmp` |
 | `src/components/PlateCanvas.tsx` | Draws a plate at device-pixel resolution without smoothing |
 | `src/App.tsx` | The exam form, instructions, results dialog and About box |
+| `src/license.ts`, `src/components/LicenseDialog.tsx` | New: first-visit license agreement and consent cookie |
 
 ## Changes from the original
 
@@ -49,3 +50,14 @@ URL rewrite rules are needed. To host it under a sub-path, set `base` in `vite.c
   results upload. The rendering progress bar is gone because a plate now draws instantly.
 - The unused plate types (luminance, cone-excitation and hue discrimination) are ported in
   `plate.ts` but, as before, not used by the exam.
+
+## License
+
+Licensed under the GNU Affero General Public License, version 3 (see `LICENSE`).
+
+On a visitor's first load the app shows the full license in a modal. "I Accept" is enabled
+only after the text has been scrolled to the end, and the modal can't be dismissed any
+other way. Accepting sets the cookie `cve_license_accepted=agpl-3.0` (one year, `Path=/`,
+`SameSite=Lax`, `Secure` over HTTPS), and the modal isn't shown again while it is present.
+Changing `CONSENT_VALUE` in `src/license.ts` asks everyone to accept again. The About box
+shows the license notice and a "View License" button.

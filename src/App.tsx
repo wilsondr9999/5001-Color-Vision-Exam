@@ -1,12 +1,14 @@
 // The exam screen, ported from CVE Test Form.vb, with the original's results dialog,
-// About box and message boxes.
+// About box and message boxes, behind a first-visit license agreement.
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { APP_INFO } from './appInfo'
 import { Dialog } from './components/Dialog'
+import { LicenseDialog } from './components/LicenseDialog'
 import { PlateCanvas } from './components/PlateCanvas'
 import { type ExamPlate, NO_NUMBER, PLATE_COUNT, type ResultRow, buildSequence, createExamPlate, scoreExam } from './engine/exam'
 import { defaultRng } from './engine/random'
+import { readConsent, recordConsent } from './license'
 
 type State =
   | { phase: 'idle' }
@@ -21,6 +23,8 @@ function newExam(): ExamPlate[] {
 export default function App() {
   const [state, setState] = useState<State>({ phase: 'idle' })
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [licenseAccepted, setLicenseAccepted] = useState(readConsent)
+  const [licenseViewOpen, setLicenseViewOpen] = useState(false)
 
   const exam = state.phase === 'exam' ? state : null
   const index = exam ? exam.answers.length : 0
@@ -97,9 +101,24 @@ export default function App() {
             <p>{APP_INFO.copyright}</p>
             <p>{APP_INFO.company}</p>
             <p className="about-description">{APP_INFO.description}</p>
+            <p className="about-description">{APP_INFO.licenseNotice}</p>
+            <button type="button" onClick={() => setLicenseViewOpen(true)}>
+              View License
+            </button>
           </div>
         </div>
       </Dialog>
+
+      <LicenseDialog open={licenseViewOpen} mode="view" onDone={() => setLicenseViewOpen(false)} />
+
+      <LicenseDialog
+        open={!licenseAccepted}
+        mode="accept"
+        onDone={() => {
+          recordConsent()
+          setLicenseAccepted(true)
+        }}
+      />
     </div>
   )
 }
