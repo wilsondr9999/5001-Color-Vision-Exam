@@ -20,7 +20,8 @@ Everything runs in the browser; there is no server code.
 
 `npm run build`, then serve the contents of `dist/` over HTTPS from any static host (IIS,
 Azure Static Web Apps, and so on). It is a single page with no client-side routes, so no
-URL rewrite rules are needed. To host it under a sub-path, set `base` in `vite.config.ts`.
+URL rewrite rules are needed. All asset URLs are relative (`base: './'` in `vite.config.ts`),
+so the same build works at the site root or in any subdirectory.
 
 ## Layout
 
