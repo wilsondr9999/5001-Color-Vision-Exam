@@ -298,6 +298,11 @@ export function ReadMe() {
               The “Control – Everybody” plates increased from 5 to 10, for a steadier baseline time, so the exam now has 40
               plates.
             </li>
+            <li>
+              Fixed: when a plate was shown larger or smaller than its original size, some of the thin black lines between
+              the dots were wider than others. Every dot, and every line between them, is now the same size at any plate
+              size.
+            </li>
           </ul>
         </dd>
       </dl>
