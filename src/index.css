@@ -1,0 +1,231 @@
+/* Neutral greys only. Colours around the plate change how its colours look
+   (simultaneous contrast), so the page itself carries no hue except the red used for
+   flagged results, which appears only after the exam. */
+
+:root {
+  color-scheme: light;
+  font-family: Tahoma, Segoe UI, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #1a1a1a;
+  background: #e8e8e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.app-header h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.app-main {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .app-main {
+    grid-template-columns: 1fr;
+  }
+  .exam {
+    order: -1;
+  }
+}
+
+.info h2 {
+  font-size: 1rem;
+  margin: 1.2em 0 0.4em;
+}
+
+.info ul {
+  padding-left: 1.2em;
+  margin: 0;
+}
+
+.plates-to-go {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid #6b6b6b;
+  border-radius: 3px;
+  background: #fafafa;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+button:disabled {
+  color: #8a8a8a;
+  border-color: #b5b5b5;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+/* The plate: never filter, recolour or smooth it. */
+.plate-wrap {
+  width: 100%;
+}
+
+.plate {
+  display: block;
+  background: #000;
+  filter: none;
+  forced-color-adjust: none;
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.answer input {
+  width: 3.2em;
+  font: inherit;
+  font-size: 1.1rem;
+  text-align: center;
+  padding: 4px;
+  border: 1px solid #6b6b6b;
+  border-radius: 3px;
+}
+
+.answer .no-number {
+  margin-left: auto;
+}
+
+.answer-error {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-weight: bold;
+}
+
+.dialog {
+  max-width: min(560px, calc(100vw - 32px));
+  border: 1px solid #6b6b6b;
+  border-radius: 4px;
+  padding: 18px 22px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.results-dialog {
+  max-width: min(760px, calc(100vw - 32px));
+}
+
+.results {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.results th,
+.results td {
+  border: 1px solid #b5b5b5;
+  padding: 6px 10px;
+}
+
+.results thead th {
+  font-size: 0.9rem;
+  vertical-align: bottom;
+}
+
+.results tbody th {
+  text-align: left;
+  font-weight: normal;
+}
+
+.results td {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+}
+
+.results td.flagged {
+  color: #c00000;
+  font-weight: bold;
+}
+
+.about-dialog {
+  max-width: min(620px, calc(100vw - 32px));
+}
+
+.about {
+  display: flex;
+  gap: 18px;
+}
+
+.about img {
+  flex: none;
+}
+
+.about p {
+  margin: 0 0 6px;
+}
+
+.about-product {
+  font-weight: bold;
+}
+
+.about-description {
+  margin-top: 12px !important;
+  font-size: 0.88rem;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,34 @@
+// A modal built on the native <dialog> element (stands in for the WinForms dialogs
+// and MsgBox calls). Escape closes it through onClose.
+
+import { type ReactNode, useEffect, useRef } from 'react'
+
+interface Props {
+  title: string
+  open: boolean
+  onClose: () => void
+  children: ReactNode
+  closeLabel?: string
+  className?: string
+}
+
+export function Dialog({ title, open, onClose, children, closeLabel = 'OK', className }: Props) {
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+
+  return (
+    <dialog ref={ref} className={`dialog ${className ?? ''}`} onClose={onClose} aria-labelledby="dialog-title">
+      <h2 id="dialog-title">{title}</h2>
+      <div className="dialog-body">{children}</div>
+      <form method="dialog" className="dialog-actions">
+        <button autoFocus>{closeLabel}</button>
+      </form>
+    </dialog>
+  )
+}
