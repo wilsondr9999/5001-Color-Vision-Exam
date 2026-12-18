@@ -4,7 +4,7 @@
 // "I Accept" is enabled only once the text has been scrolled to the end.
 // mode "view": opened from the About box; a plain Close button.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { LICENSE_NAME, LICENSE_TEXT } from '../license'
 
 interface Props {
@@ -17,6 +17,7 @@ export function LicenseDialog({ open, mode, onDone }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const [atEnd, setAtEnd] = useState(false)
+  const titleId = useId()
 
   const checkScroll = useCallback(() => {
     const el = textRef.current
@@ -48,7 +49,7 @@ export function LicenseDialog({ open, mode, onDone }: Props) {
     <dialog
       ref={dialogRef}
       className="dialog license-dialog"
-      aria-labelledby="license-title"
+      aria-labelledby={titleId}
       onKeyDown={(e) => {
         if (accepting && e.key === 'Escape') e.preventDefault()
       }}
@@ -63,7 +64,7 @@ export function LicenseDialog({ open, mode, onDone }: Props) {
         if (accepting && open) e.currentTarget.showModal()
       }}
     >
-      <h2 id="license-title">{accepting ? 'License Agreement' : 'License'}</h2>
+      <h2 id={titleId}>{accepting ? 'License Agreement' : 'License'}</h2>
       {accepting && (
         <p className="license-intro">
           The Color Vision Exam is licensed under the {LICENSE_NAME}. Please read the license, scroll to the end, and
@@ -75,7 +76,7 @@ export function LicenseDialog({ open, mode, onDone }: Props) {
       </div>
       <div className="dialog-actions">
         {accepting && !atEnd && <span className="license-hint">Scroll to the end of the license to continue.</span>}
-        <button onClick={onDone} disabled={accepting && !atEnd}>
+        <button className={accepting ? 'primary' : undefined} onClick={onDone} disabled={accepting && !atEnd}>
           {accepting ? 'I Accept' : 'Close'}
         </button>
       </div>

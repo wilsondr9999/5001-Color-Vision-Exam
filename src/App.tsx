@@ -43,16 +43,18 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <button onClick={() => setState({ phase: 'instructions' })} disabled={state.phase !== 'idle'}>
-          Start Exam
-        </button>
+        <img className="title-eye" src={`${import.meta.env.BASE_URL}eye.jpg`} alt="" width={64} height={64} />
         <h1>{APP_INFO.title}</h1>
         <button onClick={() => setAboutOpen(true)}>About</button>
       </header>
 
       <main className="app-main">
         <section className="info" aria-live="polite">
-          {exam ? <ExamInfo platesToGo={PLATE_COUNT - index} /> : <PreExamInfo />}
+          {exam ? (
+            <ExamInfo platesToGo={PLATE_COUNT - index} />
+          ) : (
+            <PreExamInfo onStart={() => setState({ phase: 'instructions' })} disabled={state.phase !== 'idle'} />
+          )}
         </section>
 
         <section className="exam">
@@ -129,14 +131,14 @@ export default function App() {
   )
 }
 
-function PreExamInfo() {
+function PreExamInfo({ onStart, disabled }: { onStart: () => void; disabled: boolean }) {
   return (
     <>
       <p>
         This exam will test your color vision. It is designed to find those individuals who may have a color vision
         abnormality or color vision deficiency. It does not detect all subtleties of color vision abnormalities, nor does
-        it detect the degree of the abnormality. Click 'About' for more information. Click on the 'Start Exam' button to
-        start the color vision exam.
+        it detect the degree of the abnormality. Click 'About' for more information. Click the 'Start Exam' button below
+        to start the color vision exam.
       </p>
       <h2>Before you start</h2>
       <ul>
@@ -145,6 +147,9 @@ function PreExamInfo() {
         <li>Turn off browser extensions that change page colors, such as dark-mode extensions.</li>
         <li>Sit at a normal viewing distance, in ordinary room lighting.</li>
       </ul>
+      <button className="primary start-button" onClick={onStart} disabled={disabled}>
+        Start Exam
+      </button>
     </>
   )
 }
@@ -206,7 +211,7 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
         aria-invalid={error}
         aria-describedby={error ? 'answer-error' : undefined}
       />
-      <button ref={submitRef} type="submit">
+      <button ref={submitRef} type="submit" className="primary">
         I See this Number
       </button>
       <button type="button" className="no-number" onClick={() => onAnswer(NO_NUMBER)}>
