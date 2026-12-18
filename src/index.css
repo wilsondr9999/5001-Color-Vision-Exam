@@ -568,3 +568,103 @@ a:focus-visible {
   font-size: 0.88rem;
   color: var(--text-muted);
 }
+
+/* Read Me / FAQ */
+
+.readme-dialog {
+  width: min(820px, calc(100vw - 32px));
+  max-width: none;
+}
+
+.readme-dialog .dialog-body {
+  max-height: min(70vh, 680px);
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.readme h3 {
+  margin: 1.6em 0 0.5em;
+  font-size: 1.1rem;
+  font-weight: 700;
+  scroll-margin-top: 8px;
+}
+
+.readme h4 {
+  margin: 1.1em 0 0.35em;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.readme p,
+.readme li,
+.readme dd {
+  line-height: 1.6;
+}
+
+.readme ul,
+.readme ol {
+  padding-left: 1.4em;
+}
+
+.readme li {
+  margin-bottom: 0.35em;
+}
+
+.readme a {
+  color: var(--text);
+}
+
+.readme-toc {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.readme-toc-title {
+  margin: 0 0 4px !important;
+  font-weight: 700;
+}
+
+.readme-toc ol {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.readme-toc li {
+  margin-bottom: 0.15em;
+}
+
+.readme-table {
+  border-collapse: collapse;
+  margin: 0.5em 0 1em;
+}
+
+.readme-table th,
+.readme-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.readme-table th {
+  text-align: left;
+  font-weight: 400;
+}
+
+.readme-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readme-versions dt {
+  font-weight: 700;
+  margin-top: 0.6em;
+}
+
+.readme-versions dd {
+  margin: 0.2em 0 0 1.2em;
+}
+
+.readme-signoff {
+  margin-top: 1.6em !important;
+}

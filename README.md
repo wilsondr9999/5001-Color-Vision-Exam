@@ -34,6 +34,7 @@ URL rewrite rules are needed. To host it under a sub-path, set `base` in `vite.c
 | `src/components/PlateCanvas.tsx` | Draws a plate at device-pixel resolution without smoothing |
 | `src/App.tsx` | The exam form, instructions, results dialog and About box |
 | `src/license.ts`, `src/components/LicenseDialog.tsx` | New: first-visit license agreement and consent cookie |
+| `src/components/ReadMe.tsx` | `Color Vision Exam.doc` (Read Me / FAQ), updated for the web version |
 
 ## Changes from the original
 

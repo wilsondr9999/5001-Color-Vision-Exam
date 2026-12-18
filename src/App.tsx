@@ -6,6 +6,7 @@ import { APP_INFO } from './appInfo'
 import { Dialog } from './components/Dialog'
 import { LicenseDialog } from './components/LicenseDialog'
 import { PlateCanvas } from './components/PlateCanvas'
+import { ReadMe } from './components/ReadMe'
 import {
   type ExamPlate,
   NO_NUMBER,
@@ -42,6 +43,7 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [licenseAccepted, setLicenseAccepted] = useState(readConsent)
   const [licenseViewOpen, setLicenseViewOpen] = useState(false)
+  const [readMeOpen, setReadMeOpen] = useState(false)
 
   const exam = state.phase === 'exam' ? state : null
   const index = exam ? exam.answers.length : 0
@@ -95,9 +97,15 @@ export default function App() {
             View license
           </button>
         </span>
-        <a href={APP_INFO.sourceUrl} target="_blank" rel="noopener noreferrer">
-          Source code
-        </a>
+        <span>
+          <button type="button" className="link-button" onClick={() => setReadMeOpen(true)}>
+            Read Me / FAQ
+          </button>
+          {' · '}
+          <a href={APP_INFO.sourceUrl} target="_blank" rel="noopener noreferrer">
+            Source code
+          </a>
+        </span>
       </footer>
 
       <Dialog
@@ -157,6 +165,16 @@ export default function App() {
             </button>
           </div>
         </div>
+      </Dialog>
+
+      <Dialog
+        title="Read Me / FAQ"
+        className="readme-dialog"
+        open={readMeOpen}
+        onClose={() => setReadMeOpen(false)}
+        closeLabel="Close"
+      >
+        <ReadMe />
       </Dialog>
 
       <LicenseDialog open={licenseViewOpen} mode="view" onDone={() => setLicenseViewOpen(false)} />
