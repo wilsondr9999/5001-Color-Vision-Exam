@@ -5,6 +5,8 @@ export const APP_INFO = {
   version: '2.0.0',
   company: 'Dan Wilson',
   copyright: 'Copyright © 2006–2026 by Dan Wilson',
+  /** Where the source is published, as the AGPL (section 13) requires for network use. */
+  sourceUrl: 'https://github.com/wilsondr9999/color-vision-exam',
   description:
     'A quick exam to test for abnormalities and deficiencies in color vision perception.  Though this program was built using a large amount of scientific research, variations in computer monitors render this exam only moderately accurate.  See your optometrist or ophthalmologist for a full color vision evaluation if this test reveals abnormalities or deficiencies in your color vision.',
   licenseNotice:

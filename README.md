@@ -61,4 +61,5 @@ only after the text has been scrolled to the end, and the modal can't be dismiss
 other way. Accepting sets the cookie `cve_license_accepted=agpl-3.0` (one year, `Path=/`,
 `SameSite=Lax`, `Secure` over HTTPS), and the modal isn't shown again while it is present.
 Changing `CONSENT_VALUE` in `src/license.ts` asks everyone to accept again. The About box
-shows the license notice and a "View License" button.
+shows the license notice, a link to the source on GitHub (AGPL section 13), and a
+"View License" button.

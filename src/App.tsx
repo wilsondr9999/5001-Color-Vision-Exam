@@ -102,6 +102,12 @@ export default function App() {
             <p>{APP_INFO.company}</p>
             <p className="about-description">{APP_INFO.description}</p>
             <p className="about-description">{APP_INFO.licenseNotice}</p>
+            <p className="about-source">
+              Source code:{' '}
+              <a href={APP_INFO.sourceUrl} target="_blank" rel="noopener noreferrer">
+                {APP_INFO.sourceUrl.replace(/^https:\/\//, '')}
+              </a>
+            </p>
             <button type="button" onClick={() => setLicenseViewOpen(true)}>
               View License
             </button>
