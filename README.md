@@ -53,7 +53,8 @@ URL rewrite rules are needed. To host it under a sub-path, set `base` in `vite.c
 
 ## License
 
-Licensed under the GNU Affero General Public License, version 3 (see `LICENSE`).
+Licensed under the GNU Affero General Public License, version 3 or (at your option) any later
+version (see `LICENSE` for the version 3 text).
 
 On a visitor's first load the app shows the full license in a modal. "I Accept" is enabled
 only after the text has been scrolled to the end, and the modal can't be dismissed any

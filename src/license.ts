@@ -2,7 +2,7 @@
 
 import licenseText from '../LICENSE?raw'
 
-export const LICENSE_NAME = 'GNU Affero General Public License, version 3'
+export const LICENSE_NAME = 'GNU Affero General Public License, version 3 or (at your option) any later version'
 export const LICENSE_TEXT = licenseText
 
 /** Cookie name, and a value tied to the license so a future license change asks again. */
