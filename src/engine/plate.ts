@@ -47,6 +47,31 @@ export function dotRect(x: number, y: number) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
 }
 
+/** Fraction of each dot's cell taken by the black gap on its right and bottom (1 px in 5). */
+const GAP_FRACTION = 1 / DOT_X_RATIO
+
+export interface PlateLayout {
+  /** Size of one dot's cell (dot plus gap), in device pixels. */
+  pitch: number
+  /** Width of the black gap after each dot, in device pixels. */
+  gap: number
+  /** Canvas size in device pixels: a whole number of cells. */
+  width: number
+  height: number
+}
+
+/**
+ * Lays the plate out at the largest size that fits `maxWidth` device pixels with every
+ * cell the same whole number of pixels, so all dots, and all the black gaps between
+ * them, come out exactly the same size. (Scaling the 400x300 plate by a fractional
+ * amount makes some gaps round to 1 pixel and others to 2.)
+ */
+export function plateLayout(maxWidth: number): PlateLayout {
+  const pitch = Math.max(2, Math.floor(maxWidth / GRID_COLS))
+  const gap = Math.max(1, Math.round(pitch * GAP_FRACTION))
+  return { pitch, gap, width: pitch * GRID_COLS, height: pitch * GRID_ROWS }
+}
+
 // Plate parameters. The original passed these through SetParm(index, value); each test
 // type now has a typed record with the same meaning and units.
 

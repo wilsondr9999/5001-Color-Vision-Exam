@@ -5,13 +5,13 @@ entirely in a web browser.
 
 ## What it does
 
-The exam shows 35 pseudoisochromatic plates. Each plate is a field of colored dots with a
+The exam shows 40 pseudoisochromatic plates. Each plate is a field of colored dots with a
 two-digit number hidden in it, and the examinee types the number they see, or answers that
 they can't see one. The plates come in five types:
 
 | Plate type | Count | Who should see the number |
 |---|---|---|
-| Control – Everybody | 5 | Everyone |
+| Control – Everybody | 10 | Everyone |
 | Control – Nobody | 5 | No one (there is no number) |
 | Deuteranomalous/Deuteranope detection | 10 | People with normal medium-wavelength (green) cones |
 | Protanomalous/Protanope detection | 10 | People with normal long-wavelength (red) cones |
@@ -20,6 +20,11 @@ they can't see one. The plates come in five types:
 At the end, the answers are tallied by plate type. Counts outside the normal range are
 highlighted, with a plain-language explanation of what they may mean. The two kinds of
 control plates catch typing mistakes and guessing.
+
+The exam also times each answer and shows the average time for each plate type, to the tenth
+of a second. A plate type whose average is 2.5 times or more the average for the plates
+everyone can see is highlighted too, since taking much longer can mean those plates were hard
+to see even when the answers were right.
 
 Every plate is generated from scratch during the exam: the numbers, the colors and the order
 of the plates are all random, so the exam is different each time and can't be memorized.

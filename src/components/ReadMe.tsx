@@ -71,9 +71,9 @@ export function ReadMe() {
       <p>
         The software presents the examinee a series of isochromatic plates. These are pictures of numbers where the
         background color and the numeral color have been carefully chosen to highlight potential abnormalities and
-        deficiencies in the examinee’s color vision perception. The examinee is shown in sequence 35 different isochromatic
+        deficiencies in the examinee’s color vision perception. The examinee is shown in sequence 40 different isochromatic
         plates. At the end of the exam the results are tabulated and shown, along with a plain-language explanation of what
-        they mean. The test takes approximately 3 minutes to complete depending on the speed of the person being tested.
+        they mean. The test takes approximately 3 to 4 minutes to complete depending on the speed of the person being tested.
       </p>
 
       <H id="accuracy" />
@@ -143,7 +143,7 @@ export function ReadMe() {
           Instructions will be presented that explain how to take the exam, with an example of a plate that has two numbers
           superimposed. Click <strong>OK</strong> to begin. The instructions are repeated here:
           <ul>
-            <li>You will be shown 35 different isochromatic plates that each contain a 2-digit number.</li>
+            <li>You will be shown 40 different isochromatic plates that each contain a 2-digit number.</li>
             <li>
               When you are shown the plate, type the number that you see into the text box below it and click the{' '}
               <strong>I See this Number</strong> button, or press <kbd>Enter</kbd>.
@@ -152,7 +152,7 @@ export function ReadMe() {
               If you cannot see any number in the image, click the <strong>I Cannot See a Number</strong> button, or press
               the <kbd>N</kbd> key.
             </li>
-            <li>Your progress through the exam (“Plate 3 of 35”) is shown above the plate.</li>
+            <li>Your progress through the exam (“Plate 3 of 40”) is shown above the plate.</li>
             <li>
               There will be some plates that are shown that everyone should be able to see, regardless of any color vision
               abnormality or deficiency. These are called “Control – Everybody” plates.
@@ -177,7 +177,7 @@ export function ReadMe() {
 
       <H id="results" />
       <p>
-        The results will be shown to you after the 35 plates have been shown and answered. The results are tabulated based
+        The results will be shown to you after the 40 plates have been shown and answered. The results are tabulated based
         on what type of plate was shown, and whether the answers you gave were consistent with someone who has normal color
         vision or consistent with someone who has a color vision abnormality or deficiency. A count that is outside the
         normal range is shown in an <span className="flag-badge flag-badge-sample">orange box</span>. (Orange with a dark
@@ -185,9 +185,17 @@ export function ReadMe() {
         program used, looks almost black to a protan.) Below the table, the exam explains in plain language what any
         highlighted counts mean.
       </p>
+      <p>
+        The exam also times how long you take to answer each plate, and the table shows your average time, to the tenth of
+        a second, for each type of plate. The time doesn’t count while the About box, this Read Me or the license is open,
+        or while the exam’s browser tab is hidden. Your average time for the “Control – Everybody” plates is your baseline,
+        since everyone can see those numbers easily. Any other type of plate where your average time is 2.5 times your
+        baseline or more is shown in an orange box. Taking much longer on one type of plate can mean those plates were
+        harder for you to see, even where your answers were right.
+      </p>
       <h4>Control – Everybody Plates</h4>
       <p>
-        There are 5 of these plates in the exam, and everyone should be able to answer all 5 correctly. Incorrect responses
+        There are 10 of these plates in the exam, and everyone should be able to answer all 10 correctly. Incorrect responses
         to these plates may indicate a typing error during the exam or a mistake in button clicking (i.e. clicking I Cannot
         See a Number instead of clicking I See this Number). Any incorrect answer is highlighted.
       </p>
@@ -264,7 +272,7 @@ export function ReadMe() {
       <dl className="readme-versions">
         <dt>1.0</dt>
         <dd>Initial release, a Windows program for the Microsoft .NET Framework 2.0.</dd>
-        <dt>{APP_INFO.version}</dt>
+        <dt>2.0.0</dt>
         <dd>
           Web version: the exam runs in any current web browser with nothing to install. Changes from the Windows program:
           <ul>
@@ -276,6 +284,20 @@ export function ReadMe() {
             <li>Fixed: two smaller errors in the random-number and plate-drawing code.</li>
             <li>Results now include a plain-language explanation, and out-of-range counts are shown in an orange box.</li>
             <li>A progress bar, an example plate in the instructions, and the <kbd>N</kbd> keyboard shortcut.</li>
+          </ul>
+        </dd>
+        <dt>2.1.0</dt>
+        <dd>
+          <ul>
+            <li>
+              The exam times each answer, and the results show the average time for each type of plate, to the tenth of a
+              second. A type of plate whose average time is 2.5 times or more the average for the “Control – Everybody”
+              plates is shown in an orange box.
+            </li>
+            <li>
+              The “Control – Everybody” plates increased from 5 to 10, for a steadier baseline time, so the exam now has 40
+              plates.
+            </li>
           </ul>
         </dd>
       </dl>

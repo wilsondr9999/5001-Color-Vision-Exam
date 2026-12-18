@@ -668,3 +668,9 @@ a:focus-visible {
 .readme-signoff {
   margin-top: 1.6em !important;
 }
+
+/* The plate is sized to a whole number of pixels per dot, so it can be slightly narrower
+   than its column; keep it centred. */
+.plate-wrap .plate {
+  margin-inline: auto;
+}

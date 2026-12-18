@@ -12,9 +12,11 @@ import {
   NO_NUMBER,
   PLATE_COUNT,
   RESULTS_DISCLAIMER,
+  SLOW_FACTOR,
   type ResultRow,
   buildSequence,
   createExamPlate,
+  formatSeconds,
   interpretResults,
   scoreExam,
 } from './engine/exam'
@@ -25,7 +27,7 @@ import { readConsent, recordConsent } from './license'
 type State =
   | { phase: 'idle' }
   | { phase: 'instructions' }
-  | { phase: 'exam'; plates: ExamPlate[]; answers: number[] }
+  | { phase: 'exam'; plates: ExamPlate[]; answers: number[]; seconds: number[] }
   | { phase: 'results'; rows: ResultRow[] }
 
 function newExam(): ExamPlate[] {
@@ -49,13 +51,17 @@ export default function App() {
   const index = exam ? exam.answers.length : 0
   const current = exam ? exam.plates[index] : null
 
-  function answer(value: number) {
+  // A dialog opened during the exam (About, Read Me, license) pauses the plate timer.
+  const timerPaused = aboutOpen || readMeOpen || licenseViewOpen || !licenseAccepted
+
+  function answer(value: number, seconds: number) {
     if (!exam) return
     const answers = [...exam.answers, value]
+    const times = [...exam.seconds, seconds]
     if (answers.length < exam.plates.length) {
-      setState({ ...exam, answers })
+      setState({ ...exam, answers, seconds: times })
     } else {
-      setState({ phase: 'results', rows: scoreExam(exam.plates, answers) })
+      setState({ phase: 'results', rows: scoreExam(exam.plates, answers, times) })
     }
   }
 
@@ -82,7 +88,7 @@ export default function App() {
             plate={current?.plate ?? null}
             label={current ? `Test plate ${index + 1} of ${PLATE_COUNT}` : 'No plate shown'}
           />
-          {exam && <AnswerForm key={index} onAnswer={answer} />}
+          {exam && <AnswerForm key={index} onAnswer={answer} paused={timerPaused} />}
         </section>
       </main>
 
@@ -112,7 +118,7 @@ export default function App() {
         title="Exam Start"
         className="instructions-dialog"
         open={state.phase === 'instructions'}
-        onClose={() => setState({ phase: 'exam', plates: newExam(), answers: [] })}
+        onClose={() => setState({ phase: 'exam', plates: newExam(), answers: [], seconds: [] })}
       >
         <p>
           You will be shown a series of images that have a two-digit number in them. These images are specifically designed
@@ -256,12 +262,48 @@ function ExamProgress({ current, total }: { current: number; total: number }) {
   )
 }
 
-/** Answer entry for one plate. Remounted per plate (key), which clears it. */
-function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
+/**
+ * Times one plate, from when it is shown until it is answered, leaving out any time while
+ * `paused` is set or the page is hidden (another tab, minimized window).
+ */
+function usePlateTimer(paused: boolean): () => number {
+  const timer = useRef({ start: 0, pausedAt: null as number | null, pausedTotal: 0 })
+  const [hidden, setHidden] = useState(() => document.hidden)
+  const stopped = paused || hidden
+
+  useEffect(() => {
+    timer.current.start = performance.now()
+    const onVisibility = () => setHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  useEffect(() => {
+    const t = timer.current
+    const now = performance.now()
+    if (stopped && t.pausedAt === null) t.pausedAt = now
+    if (!stopped && t.pausedAt !== null) {
+      t.pausedTotal += now - t.pausedAt
+      t.pausedAt = null
+    }
+  }, [stopped])
+
+  return () => {
+    const t = timer.current
+    const now = performance.now()
+    const pausedNow = t.pausedAt === null ? 0 : now - t.pausedAt
+    return Math.max(0, now - t.start - t.pausedTotal - pausedNow) / 1000
+  }
+}
+
+/** Answer entry for one plate. Remounted per plate (key), which clears it and restarts its timer. */
+function AnswerForm({ onAnswer, paused }: { onAnswer: (value: number, seconds: number) => void; paused: boolean }) {
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const submitRef = useRef<HTMLButtonElement>(null)
+  const elapsed = usePlateTimer(paused)
+  const finish = (value: number) => onAnswer(value, elapsed())
 
   useEffect(() => inputRef.current?.focus(), [])
 
@@ -271,11 +313,11 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
       if (e.key.toUpperCase() !== NO_NUMBER_KEY || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (document.querySelector('dialog[open]')) return
       e.preventDefault()
-      onAnswer(NO_NUMBER)
+      finish(NO_NUMBER)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onAnswer])
+  })
 
   function change(value: string) {
     const digits = value.replace(/\D/g, '').slice(0, 2)
@@ -293,7 +335,7 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
       inputRef.current?.focus()
       return
     }
-    onAnswer(Number(text))
+    finish(Number(text))
   }
 
   return (
@@ -318,7 +360,7 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
       <button
         type="button"
         className="no-number"
-        onClick={() => onAnswer(NO_NUMBER)}
+        onClick={() => finish(NO_NUMBER)}
         aria-keyshortcuts={NO_NUMBER_KEY}
       >
         I Cannot See a Number <kbd aria-hidden="true">{NO_NUMBER_KEY}</kbd>
@@ -335,6 +377,7 @@ function AnswerForm({ onAnswer }: { onAnswer: (value: number) => void }) {
 
 function Results({ rows }: { rows: ResultRow[] }) {
   const { headline, findings, unreliable } = interpretResults(rows)
+  const anySlow = rows.some((r) => r.slow)
   return (
     <>
       <table className="results">
@@ -344,6 +387,7 @@ function Results({ rows }: { rows: ResultRow[] }) {
             <th scope="col">Total Plates</th>
             <th scope="col">Answers Consistent with Normal Vision</th>
             <th scope="col">Answers Consistent with Abnormal Vision</th>
+            <th scope="col">Average Time per Plate (seconds)</th>
           </tr>
         </thead>
         <tbody>
@@ -362,6 +406,16 @@ function Results({ rows }: { rows: ResultRow[] }) {
                   r.abnormal
                 )}
               </td>
+              <td>
+                {r.slow ? (
+                  <span className="flag-badge" title={`${SLOW_FACTOR} times or more the time for plates everyone can see`}>
+                    {formatSeconds(r.averageSeconds)}
+                    <span className="visually-hidden"> (much slower than the plates everyone can see)</span>
+                  </span>
+                ) : (
+                  formatSeconds(r.averageSeconds)
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -369,17 +423,24 @@ function Results({ rows }: { rows: ResultRow[] }) {
 
       <div className="interpretation">
         <p className="interpretation-headline">{headline}</p>
+        {(findings.length > 0 || anySlow) && (
+          <p className="interpretation-key">
+            Numbers in an <span className="flag-badge flag-badge-sample">orange box</span> are outside the normal range.
+          </p>
+        )}
         {findings.length > 0 && (
-          <>
-            <p className="interpretation-key">
-              Numbers in an <span className="flag-badge flag-badge-sample">orange box</span> are outside the normal range.
-            </p>
-            <ul>
-              {findings.map((f) => (
-                <li key={f.kind}>{f.text}</li>
-              ))}
-            </ul>
-          </>
+          <ul>
+            {findings.map((f) => (
+              <li key={f.kind}>{f.text}</li>
+            ))}
+          </ul>
+        )}
+        {anySlow && (
+          <p>
+            An average time in an orange box is {SLOW_FACTOR} times or more your average time for the plates everyone can
+            see. Taking much longer on one type of plate can mean those plates were harder for you to see, even where your
+            answers were right.
+          </p>
         )}
         {unreliable && findings.length > 1 && (
           <p>Because some control plates were missed, consider taking the exam again before relying on these results.</p>

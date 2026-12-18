@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { angleInRange, normalizeAngle, rgbToLms } from './color'
 import { PLATE_KINDS } from './exam'
-import { EXAMPLE_NUMBERS, GRID_COLS, GRID_ROWS, PLATE_HEIGHT, PLATE_WIDTH, dotRect, examplePlate, generateColors, generateNumbers, generatePlate } from './plate'
+import { EXAMPLE_NUMBERS, GRID_COLS, GRID_ROWS, PLATE_HEIGHT, PLATE_WIDTH, dotRect, examplePlate, generateColors, generateNumbers, generatePlate, plateLayout } from './plate'
 import { randomDouble, seededRng } from './random'
 
 const SEEDS = Array.from({ length: 500 }, (_, i) => i + 1)
@@ -102,6 +102,30 @@ describe('rendering', () => {
       }
     }
     expect(dotRect(79, 59)).toEqual({ x: 395, y: 295, w: 4, h: 4 })
+  })
+})
+
+describe('plateLayout', () => {
+  it('matches the original 400x300 plate at 400 pixels: 4-pixel dots, 1-pixel gaps', () => {
+    expect(plateLayout(400)).toEqual({ pitch: 5, gap: 1, width: 400, height: 300 })
+  })
+
+  it('uses whole-pixel cells that fit, keeping the 4:3 shape and the gap proportion', () => {
+    for (let w = 160; w <= 4000; w++) {
+      const l = plateLayout(w)
+      expect(l.width).toBeLessThanOrEqual(w)
+      expect(w - l.width).toBeLessThan(GRID_COLS) // no room for a larger cell
+      expect(l.width).toBe(l.pitch * GRID_COLS)
+      expect(l.height).toBe(l.pitch * GRID_ROWS)
+      expect(Number.isInteger(l.pitch) && Number.isInteger(l.gap)).toBe(true)
+      expect(l.gap).toBeGreaterThanOrEqual(1)
+      expect(l.gap).toBe(Math.max(1, Math.round(l.pitch / 5)))
+    }
+  })
+
+  it('examples: 1000 device pixels (800 CSS pixels at 125%) and 1600 (800 at 200%)', () => {
+    expect(plateLayout(1000)).toEqual({ pitch: 12, gap: 2, width: 960, height: 720 })
+    expect(plateLayout(1600)).toEqual({ pitch: 20, gap: 4, width: 1600, height: 1200 })
   })
 })
 

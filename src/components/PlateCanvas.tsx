@@ -4,9 +4,11 @@
 // plate, the edges of the dots would blend into in-between colours that could give
 // away the number. So the canvas's backing store is sized to whole device pixels, its
 // CSS size is set to match exactly, and every dot is filled on whole-pixel boundaries.
+// Each dot's cell is the same whole number of device pixels (plateLayout), so every dot
+// and every black gap between dots is the same size at any plate size.
 
 import { useEffect, useRef } from 'react'
-import { GRID_COLS, GRID_ROWS, PLATE_HEIGHT, PLATE_WIDTH, type Plate, dotRect } from '../engine/plate'
+import { GRID_COLS, GRID_ROWS, type Plate, plateLayout } from '../engine/plate'
 
 interface Props {
   plate: Plate | null
@@ -27,8 +29,7 @@ export function PlateCanvas({ plate, maxWidth = 800, label }: Props) {
     const draw = () => {
       const dpr = window.devicePixelRatio || 1
       const cssWidth = Math.min(wrap.clientWidth, maxWidth)
-      const width = Math.max(PLATE_WIDTH / 4, Math.floor(cssWidth * dpr))
-      const height = Math.round((width * PLATE_HEIGHT) / PLATE_WIDTH)
+      const { pitch, gap, width, height } = plateLayout(Math.floor(cssWidth * dpr))
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width
         canvas.height = height
@@ -43,16 +44,13 @@ export function PlateCanvas({ plate, maxWidth = 800, label }: Props) {
       ctx.fillRect(0, 0, width, height)
       if (!plate) return
 
-      const scale = width / PLATE_WIDTH
-      const px = (v: number) => Math.round(v * scale)
+      // Each dot fills its cell except a black gap on the right and bottom.
+      const dot = pitch - gap
       for (let y = 0; y < GRID_ROWS; y++) {
         for (let x = 0; x < GRID_COLS; x++) {
           const i = (y * GRID_COLS + x) * 3
-          const r = dotRect(x, y)
-          const x0 = px(r.x)
-          const y0 = px(r.y)
           ctx.fillStyle = `rgb(${plate.dots[i]},${plate.dots[i + 1]},${plate.dots[i + 2]})`
-          ctx.fillRect(x0, y0, px(r.x + r.w) - x0, px(r.y + r.h) - y0)
+          ctx.fillRect(x * pitch, y * pitch, dot, dot)
         }
       }
     }

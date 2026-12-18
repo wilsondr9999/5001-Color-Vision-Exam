@@ -19,7 +19,8 @@ const DETECTION = { lumaNoise: 25, lumaLower: 128, lumaUpper: 128, satLower: 100
 export const PLATE_KINDS: Record<PlateKind, KindInfo> = {
   controlAll: {
     label: 'Control Plates - Everybody Can See',
-    count: 5,
+    // 10 (the original had 5), for a steadier baseline answer time.
+    count: 10,
     flagAbove: 0,
     params: { type: 'control', lumaNoise: 25, colorLower: -180, colorUpper: 180, phaseDiff: 120 },
   },
@@ -54,7 +55,7 @@ export const KIND_ORDER: PlateKind[] = ['controlAll', 'controlNone', 'deutan', '
 /** Number of "everyone can see" plates that always open the exam. */
 export const LEADING_CONTROLS = 3
 
-export const PLATE_COUNT = KIND_ORDER.reduce((n, k) => n + PLATE_KINDS[k].count, 0) // 35
+export const PLATE_COUNT = KIND_ORDER.reduce((n, k) => n + PLATE_KINDS[k].count, 0) // 40
 
 /** Answer value for "I cannot see a number", and the correct answer on "nobody" plates. */
 export const NO_NUMBER = -1
@@ -93,21 +94,55 @@ export interface ResultRow {
   /** Answers consistent with abnormal vision. */
   abnormal: number
   flagged: boolean
+  /** Average time taken to answer a plate of this type, in seconds. */
+  averageSeconds: number
+  /**
+   * True when the average time is SLOW_FACTOR or more times the average for the
+   * "everyone can see" control plates. Never set on that row itself.
+   */
+  slow: boolean
 }
 
-/** Tallies the answers by plate type (the results dialog in the original). */
-export function scoreExam(plates: Pick<ExamPlate, 'kind' | 'correctAnswer'>[], answers: number[]): ResultRow[] {
-  return KIND_ORDER.map((kind) => {
+/** A plate type is highlighted as slow at this multiple of the "everyone can see" average time. */
+export const SLOW_FACTOR = 2.5
+
+/**
+ * Tallies the answers by plate type (the results dialog in the original), with the
+ * average answer time for each type. `seconds[i]` is the time taken to answer plate i.
+ */
+export function scoreExam(
+  plates: Pick<ExamPlate, 'kind' | 'correctAnswer'>[],
+  answers: number[],
+  seconds: number[],
+): ResultRow[] {
+  const rows = KIND_ORDER.map((kind) => {
     const info = PLATE_KINDS[kind]
     let normal = 0
     let abnormal = 0
+    let time = 0
+    let timed = 0
     plates.forEach((p, i) => {
       if (p.kind !== kind) return
       if (answers[i] === p.correctAnswer) normal++
       else abnormal++
+      if (Number.isFinite(seconds[i])) {
+        time += seconds[i]
+        timed++
+      }
     })
-    return { kind, label: info.label, total: info.count, normal, abnormal, flagged: abnormal > info.flagAbove }
+    const averageSeconds = timed > 0 ? time / timed : 0
+    return { kind, label: info.label, total: info.count, normal, abnormal, flagged: abnormal > info.flagAbove, averageSeconds, slow: false }
   })
+  const baseline = rows.find((r) => r.kind === 'controlAll')!.averageSeconds
+  if (baseline > 0) {
+    for (const r of rows) r.slow = r.kind !== 'controlAll' && r.averageSeconds >= SLOW_FACTOR * baseline
+  }
+  return rows
+}
+
+/** Formats an average time to the tenth of a second, as shown in the results. */
+export function formatSeconds(seconds: number): string {
+  return seconds.toFixed(1)
 }
 
 export interface Interpretation {
