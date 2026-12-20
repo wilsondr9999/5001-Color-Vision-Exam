@@ -64,8 +64,8 @@ change how the plates look.
 You need [Node.js](https://nodejs.org/) 20.19 or later (or 22.12 or later) and npm.
 
 ```sh
-git clone https://github.com/wilsondr9999/color-vision-exam.git
-cd color-vision-exam
+git clone https://github.com/wilsondr9999/5001-Color-Vision-Exam.git
+cd 5001-Color-Vision-Exam
 npm install
 npm run dev
 ```
